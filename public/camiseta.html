@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<html>
+    <head></head>
+    <body>
+        <div class="camiseta-container">
+        <svg id="camiseta-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1024" height="1024" viewBox="0 0 1024 1024">
+        <desc>Created with SVGMaker Editor 3.0.0</desc>
+        <defs>
+        </defs>
+        <path id="torso" class="parte-camiseta" transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; " vector-effect="non-scaling-stroke" stroke-linecap="round" d="M379.2703 185.3252Q474.9968 251.9519 569.0139 185.3252L669.8686 216.076 671.578 714.9215 276.7062 714.9215 274.9968 221.2011Z"/>
+        <path id="manga-right" class="parte-camiseta" transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; " vector-effect="non-scaling-stroke" stroke-linecap="round" d="M686.9626 219.4927L686.9626 373.2465 721.1506 373.2465 753.6293 424.4977 825.4242 303.2031 721.1506 219.4927Z"/>
+        <path id="manga-left" class="parte-camiseta" transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; fill-rule: evenodd" stroke-linecap="round" d="M 261.322 373.246 L 261.322 221.201 L 227.134 219.493 L 124.57 303.203 L 192.945 424.498 L 227.134 373.246 L 261.322 373.246 Z"/>
+        <path id="torso-raya" class="parte-camiseta" transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; " vector-effect="non-scaling-stroke" stroke-linecap="round" d="M278.4156 726.8801L671.578 726.8801 671.578 743.9639 278.4156 743.9639Z"/>
+        <path id="manga-right-raya" class="parte-camiseta" transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; " vector-effect="non-scaling-stroke" stroke-linecap="round" d="M835.6806 308.3282L763.8857 429.6229 774.1421 439.8731Q847.6464 316.8701 847.6464 316.8701L835.6806 308.3282"/>
+        <path id="cuello" class="parte-camiseta" transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; " vector-effect="non-scaling-stroke" stroke-linecap="round" d="M116.0224 310.0366L184.3985 433.0396 172.4327 443.2899 104.0566 316.8701Z"/>
+        <path id="manga-left-raya" class="parte-camiseta" transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; " vector-effect="non-scaling-stroke" stroke-linecap="round" d="M382.6891 176.7834Q469.8686 231.4514 565.5951 176.7834L555.3387 135.7824 416.8771 135.7824 398.0737 135.7824 382.6891 176.7834"/>
+        <path id="bolsillo" class="parte-camiseta" transform="translate(0,0)" style="stroke: rgb(0,0,0); stroke-width: 2; " vector-effect="non-scaling-stroke" stroke-linecap="round" d="M534.8259 270.744L618.5865 270.744 618.5865 352.746Q586.1079 398.8721 534.8259 357.8711L534.8259 270.744"/>
+        </svg>
+        </div>
+
+
+        <!-- Selector de color y botones -->
+        <div>
+            <input type="color" id="color-picker" value="#ffffff" />
+            <button id="btn-guardar">Guardar Diseño</button>
+            <button id="btn-limpiar">Reiniciar Colores</button>
+        </div>
+
+
+<script>
+
+
+    // Referencias a elementos del DOM
+const svg = document.getElementById('camiseta-svg');
+const colorPicker = document.getElementById('color-picker');
+const btnGuardar = document.getElementById('btn-guardar');
+const btnLimpiar = document.getElementById('btn-limpiar');
+
+
+let parteSeleccionada = null; // elemento SVG actualmente seleccionado por el usuario
+
+
+
+
+// Event listener para seleccionar parte de la camiseta al hacer click
+svg.addEventListener('click', (event) => {
+  if (event.target.classList.contains('parte-camiseta')) {
+    parteSeleccionada = event.target;  // establece la parte clickeada como seleccionada
+    // Opcional: resaltar de alguna forma la parte seleccionada, o mostrar su nombre
+    console.log('ParteSeleccionada:', parteSeleccionada.id);
+    // Actualizar el colorPicker al color actual de la parte
+    const colorActual = parteSeleccionada.getAttribute('fill');
+    colorPicker.value = colorActual;
+  }
+});
+
+
+// Event listener para cambiar color de la parte seleccionada
+colorPicker.addEventListener('input', (event) => {
+  if (parteSeleccionada) {
+    parteSeleccionada.setAttribute('fill', event.target.value);
+  }
+});
+
+
+// Botón para reiniciar todos los colores a blanco
+btnLimpiar.addEventListener('click', () => {
+  document.querySelectorAll('.parte-camiseta').forEach(el => {
+    el.setAttribute('fill', '#ffffff');
+  });
+});
+  btnGuardar.addEventListener('click', async () => {
+  // Obtener colores actuales de cada parte
+  const diseño = {
+    torsoColor: document.getElementById('torso').getAttribute('fill'),
+    mangaIzqColor: document.getElementById('manga-left').getAttribute('fill'),
+    mangaDerColor: document.getElementById('manga-right').getAttribute('fill'),
+    cuelloColor: document.getElementById('cuello').getAttribute('fill')
+  };
+  // Enviar via fetch al servidor
+  const resp = await fetch('/api/camisetas', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + token  // incluir token si es ruta protegida
+    },
+    body: JSON.stringify(diseño)
+  });
+  const data = await resp.json();
+  console.log('Diseño guardado en servidor:', data);
+});
+
+</script>
+    </body>
+</html>
+
